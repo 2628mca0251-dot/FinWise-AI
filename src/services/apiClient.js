@@ -3,8 +3,13 @@ import axios from 'axios';
 export const AUTH_TOKEN_KEY = 'finwise_auth_token_v1';
 export const AUTH_EXPIRED_EVENT = 'finwise:auth-expired';
 
+// Use relative /api on Vercel (same domain via rewrites), or explicit env / localhost fallback
+const baseURL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  baseURL,
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
