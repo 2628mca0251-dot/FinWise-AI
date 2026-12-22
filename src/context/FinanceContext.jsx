@@ -9,11 +9,6 @@ import {
 } from 'react';
 import { useAuth } from './AuthContext';
 import apiClient from '../services/apiClient';
-import {
-  buildCategoryBreakdown,
-  buildMonthlyCashflowSeries,
-  summarizeTransactions,
-} from '../utils/reportCalculations';
 
 const FinanceContext = createContext(null);
 const EMPTY_TRANSACTIONS = [];
