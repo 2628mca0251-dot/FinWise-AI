@@ -71,6 +71,32 @@ GEMINI_API_KEY=your_gemini_key
 GEMINI_MODEL=gemini-1.5-flash
 ```
 
+## Deployment
+
+### Frontend (Vercel)
+
+1. Go to [vercel.com](https://vercel.com) → **Add New** → **Project**.
+2. Import the GitHub repository `2628mca0251-dot/FinWise-AI`.
+3. Framework preset: **Vite**.
+4. Add environment variable:
+   - `VITE_API_BASE_URL` = `https://your-backend-url.onrender.com/api`
+5. Deploy.
+
+### Backend (Render)
+
+1. Go to [render.com](https://render.com) → **New** → **Web Service**.
+2. Connect the same GitHub repository.
+3. Settings:
+   - **Root Directory**: `backend`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+4. Add environment variables:
+   - `MONGODB_URI`
+   - `JWT_SECRET`
+   - `GEMINI_API_KEY` (optional)
+   - `FRONTEND_ORIGIN` = your Vercel frontend URL
+5. Deploy. Copy the Render URL and update `VITE_API_BASE_URL` on Vercel, then redeploy the frontend.
+
 ## Available Scripts
 
 | Command          | Description              |
