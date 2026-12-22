@@ -1,29 +1,61 @@
-import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
+
+const SALT_ROUNDS = 12;
 
 const userSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
+    name: {
+      type: String,
+      trim: true,
+    },
     email: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
       trim: true,
+      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     },
-    password: { type: String, required: true, minlength: 6 },
+    password: {
+      type: String,
+      required: true,
+      minlength: 8,
+      select: false,
+    },
+    currency: {
+      type: String,
+      default: 'INR',
+      enum: ['INR'],
+      trim: true,
+    },
+    dateFormat: {
+      type: String,
+      default: 'DD/MM/YYYY',
+      trim: true,
+    },
   },
   { timestamps: true },
 );
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
-  this.password = await bcrypt.hash(this.password, 10);
-  next();
-});
-
-userSchema.methods.comparePassword = async function (candidate) {
-  return bcrypt.compare(candidate, this.password);
+userSchema.methods.setPassword = async function setPassword(password) {
+  this.password = await bcrypt.hash(password, SALT_ROUNDS);
+  this.$locals.passwordIsHashed = true;
 };
 
-export default mongoose.model('User', userSchema);
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) {
+    return;
+  }
+
+  if (this.$locals.passwordIsHashed) {
+    delete this.$locals.passwordIsHashed;
+    return;
+  }
+
+  this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
+});
+
+const User = mongoose.models.User || mongoose.model('User', userSchema);
+
+export default User;
